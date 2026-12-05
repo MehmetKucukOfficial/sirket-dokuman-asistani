@@ -18,6 +18,12 @@ def get_store() -> VectorStore:
     return VectorStore(OllamaEmbedder(), settings.chroma_dir, settings.collection)
 
 
+def preview(text: str, limit: int = 300) -> str:
+    """Kaynak önizlemesini tek satırlık alıntıya çevirir (markdown liste/başlık bozulmasın)."""
+    flat = " ".join(text.split())
+    return flat if len(flat) <= limit else flat[:limit].rsplit(" ", 1)[0] + "…"
+
+
 store = get_store()
 
 with st.sidebar:
@@ -72,7 +78,7 @@ if question := st.chat_input("Dokümanlar hakkında bir soru sorun..."):
             stream, hits = pipe.ask_stream(question)
             text = st.write_stream(stream)
             sources = "\n\n".join(
-                f"**{h.source}**, s. {h.page} — benzerlik `{h.score:.2f}`\n\n> {h.text[:300]}..."
+                f"**{h.source}**, s. {h.page} — benzerlik `{h.score:.2f}`\n\n> {preview(h.text)}"
                 for h in hits)
             if sources:
                 with st.expander("Kaynaklar"):

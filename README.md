@@ -32,6 +32,21 @@ flowchart LR
     end
 ```
 
+## Ekran görüntüleri
+
+Uygulama çalışırken README görsellerini tek komutla üretmek için:
+
+```bash
+pip install playwright && playwright install chromium
+python scripts/take_screenshots.py   # docs/screenshots/ altına kaydeder
+```
+
+<!-- Görseller üretildikten sonra:
+![Yıllık izin sorusu](docs/screenshots/soru_izin.png)
+![Onay limiti sorusu](docs/screenshots/soru_masraf.png)
+![Dokümanda olmayan soru](docs/screenshots/soru_kapsam_disi.png)
+-->
+
 ## Özellikler
 
 - **Kaynak gösterme:** Her cevap `[dosya, s. sayfa]` formatında atıf yapar; arayüzde kullanılan parçalar ve benzerlik skorları görülür.
@@ -96,7 +111,9 @@ Daha hafif bir model için: `LLM_MODEL=qwen2.5:3b streamlit run app.py`. Tüm ay
 ├── ingest.py         # İndeksleme CLI
 ├── ask.py            # Soru-cevap CLI
 ├── app.py            # Streamlit arayüzü
-├── scripts/make_sample_docs.py
+├── scripts/
+│   ├── make_sample_docs.py   # demo PDF üretici
+│   └── take_screenshots.py   # README ekran görüntüleri
 ├── data/docs/        # Örnek PDF'ler
 └── tests/            # pytest (Ollama gerektirmez)
 ```
