@@ -13,6 +13,7 @@ class Settings:
     docs_dir: str = os.getenv("DOCS_DIR", "./data/docs")
     chunk_size: int = int(os.getenv("CHUNK_SIZE", "800"))
     chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "150"))
+    db_path: str = os.getenv("DB_PATH", "./data/sirket.db")
     top_k: int = int(os.getenv("TOP_K", "4"))
 
 

@@ -36,7 +36,7 @@ class FakeChat:
     def __init__(self):
         self.last_user = None
 
-    def generate(self, system, user):
+    def generate(self, system, user, json_mode=False):
         self.last_user = user
         return "sahte cevap"
 

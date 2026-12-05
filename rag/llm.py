@@ -13,7 +13,7 @@ class Embedder(Protocol):
 
 
 class ChatModel(Protocol):
-    def generate(self, system: str, user: str) -> str: ...
+    def generate(self, system: str, user: str, json_mode: bool = False) -> str: ...
     def stream(self, system: str, user: str) -> Iterator[str]: ...
 
 
@@ -39,9 +39,9 @@ class OllamaChat:
     def _messages(self, system: str, user: str) -> list[dict]:
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
-    def generate(self, system: str, user: str) -> str:
+    def generate(self, system: str, user: str, json_mode: bool = False) -> str:
         resp = self.client.chat(model=self.model, messages=self._messages(system, user),
-                                options=self.options)
+                                options=self.options, format="json" if json_mode else None)
         return resp["message"]["content"]
 
     def stream(self, system: str, user: str) -> Iterator[str]:

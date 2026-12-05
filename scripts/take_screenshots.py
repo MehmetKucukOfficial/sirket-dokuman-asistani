@@ -13,8 +13,10 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import os
+PLACEHOLDER = "Dokümanlar veya şirket verileri hakkında bir soru sorun..."
 OUT = Path(os.getenv("SHOT_DIR") or Path(__file__).resolve().parent.parent / "docs" / "screenshots")
 QUESTIONS = [
+    ("soru_coklu_ajan.png", "Satış ekibinin kalan yıllık izinleri ne kadar?"),
     ("soru_izin.png", "5 yıllık bir çalışan kaç gün yıllık izin alır?"),
     ("soru_masraf.png", "15.000 TL'lik bir harcamayı kim onaylar?"),
     ("soru_kapsam_disi.png", "Şirketin 2025 cirosu ne kadar?"),
@@ -31,11 +33,11 @@ def main() -> None:
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
-        page = browser.new_page(viewport={"width": 1400, "height": 900}, device_scale_factor=2)
+        page = browser.new_page(viewport={"width": 1400, "height": 1300}, device_scale_factor=2)
         for filename, question in QUESTIONS:
             page.goto(args.url)
-            page.get_by_placeholder("Dokümanlar hakkında bir soru sorun...").wait_for()
-            box = page.get_by_placeholder("Dokümanlar hakkında bir soru sorun...")
+            page.get_by_placeholder(PLACEHOLDER).wait_for()
+            box = page.get_by_placeholder(PLACEHOLDER)
             box.fill(question)
             box.press("Enter")
             # Asistan mesajı metinle dolsun ve uygulama "çalışıyor" durumundan çıksın
