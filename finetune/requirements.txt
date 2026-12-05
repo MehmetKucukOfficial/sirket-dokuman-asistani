@@ -1,0 +1,8 @@
+# Fine-tuning ek bağımlılıkları (ana requirements.txt'ye ek olarak)
+torch>=2.2
+transformers>=4.45
+peft>=0.12
+accelerate>=0.33
+tokenizers>=0.19
+# QLoRA (--load-4bit) için, yalnızca CUDA:
+# bitsandbytes>=0.43

@@ -82,7 +82,7 @@ python scripts/take_screenshots.py   # docs/screenshots/ altına kaydeder
 - **Tekrar indekslemeye güvenli:** İçerik-hash tabanlı ID + `upsert`; değişen dosyanın eski parçaları silinir.
 - **İki arayüz:** Streamlit sohbet ekranı (PDF yükleme dahil) ve terminal CLI.
 - **Model bağımsız:** Embedder/LLM `Protocol` arayüzleri arkasında; Ollama yerine başka bir sağlayıcı kolayca takılır.
-- **Testler + CI:** Ollama gerektirmeyen sahte embedder/LLM ile 43 birim/entegrasyon testi (SQL güvenliği, self-correction, yönlendirme, orkestrasyon dahil), GitHub Actions'ta otomatik çalışır.
+- **Testler + CI:** Ollama gerektirmeyen sahte embedder/LLM ile 56 birim/entegrasyon testi (SQL güvenliği, self-correction, yönlendirme, orkestrasyon, veri setinin PDF'lerle tutarlılığı, prompt maskeleme dahil); GitHub Actions'ta ayrı bir iş, LoRA eğitimi ve birleştirmeyi minik bir modelle CPU'da uçtan uca çalıştırır.
 
 ## Kurulum
 
@@ -146,6 +146,13 @@ Daha hafif bir model için: `LLM_MODEL=qwen2.5:3b streamlit run app.py`. Tüm ay
 │       ├── router.py        # Yönlendirici ajan
 │       ├── sql_agent.py     # Text-to-SQL + güvenlik doğrulaması
 │       └── orchestrator.py  # Ajan akışı + birleştirici
+├── finetune/
+│   ├── seed_data.py         # Dokümanlarla doğrulanmış tohum soru-cevaplar
+│   ├── build_dataset.py     # RAG biçiminde talimat veri seti (+ sentetik)
+│   ├── train_lora.py        # LoRA / QLoRA eğitimi
+│   ├── evaluate.py          # Temel vs ince ayarlı model karşılaştırması
+│   ├── merge_export.py      # Birleştirme + Ollama Modelfile
+│   └── colab_finetune.ipynb # Tek tıkla Colab (T4 GPU)
 ├── ingest.py         # İndeksleme CLI
 ├── ask.py            # Soru-cevap CLI
 ├── app.py            # Streamlit arayüzü
@@ -155,8 +162,45 @@ Daha hafif bir model için: `LLM_MODEL=qwen2.5:3b streamlit run app.py`. Tüm ay
 │   └── take_screenshots.py   # README ekran görüntüleri
 ├── data/docs/        # Örnek PDF'ler
 ├── data/sirket.db    # Örnek veritabanı (çalışanlar, departmanlar, masraflar)
+├── data/finetune/    # Eğitim / doğrulama veri seti (JSONL)
 └── tests/            # pytest (Ollama gerektirmez)
 ```
+
+## Fine-tuning (LoRA)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/MehmetKucukOfficial/sirket-dokuman-asistani/blob/main/finetune/colab_finetune.ipynb)
+
+RAG'e ek olarak, yerel modeli şirket dokümanlarına **LoRA ile ince ayarlayan** uçtan uca bir hat bulunur. Hedef, modele uygulamanın çalışma anındaki görevini öğretmektir: verilen bağlamdan doğru bilgiyi seçmek, `[dosya, s. X]` biçiminde atıf yapmak ve bağlamda olmayan soruyu uydurmadan reddetmek.
+
+```mermaid
+flowchart LR
+    A[Tohum veri<br/>26 bilgi · 55 soruluş<br/>12 kapsam dışı soru] --> B[build_dataset<br/>gerçek PDF parçaları +<br/>yanıltıcı parçalar]
+    A2[İsteğe bağlı: Ollama ile<br/>sentetik veri + uydurma filtresi] --> B
+    B --> C[train / val<br/>gruba göre bölme]
+    C --> D[train_lora<br/>LoRA · yalnızca cevaba kayıp<br/>QLoRA desteği]
+    D --> E[evaluate<br/>temel vs LoRA]
+    D --> F[merge_export<br/>birleştir → GGUF → Modelfile]
+    F --> G[ollama create sirket-asistan<br/>LLM_MODEL=sirket-asistan]
+```
+
+| Adım | Betik | Ayrıntı |
+|---|---|---|
+| Veri seti | `finetune/build_dataset.py` | Uygulamanın prompt'uyla birebir aynı biçim; doğru sayfa + yanıltıcı parçalar karışık sırada; aynı bilginin soruluşları aynı tarafta (doğrulamada sızıntı yok). `--generate N` ile yerel LLM'den sentetik örnek; bilgisi kaynakta birebir geçmeyenler elenir. |
+| Eğitim | `finetune/train_lora.py` | Hugging Face `transformers` + `peft`; modelin kendi sohbet şablonu; prompt maskeleme; uzun bağlam soldan kırpılır, cevap korunur; `--load-4bit` ile QLoRA. |
+| Değerlendirme | `finetune/evaluate.py` | Bilgi doğruluğu, atıf, kapsam dışı reddetme ve yanlış reddetme oranları; Ollama veya Hugging Face (adaptör açık/kapalı) ile. |
+| Dağıtım | `finetune/merge_export.py` | Adaptörü birleştirir, Ollama `Modelfile` üretir; llama.cpp ile GGUF'a çevrilip mevcut uygulamada kullanılır. |
+
+```bash
+pip install -r finetune/requirements.txt
+python -m finetune.build_dataset
+python -m finetune.train_lora --base Qwen/Qwen2.5-1.5B-Instruct      # GPU önerilir (Colab T4)
+python -m finetune.evaluate --hf Qwen/Qwen2.5-1.5B-Instruct --adapter outputs/lora/adapter
+python -m finetune.train_lora --smoke-test                            # indirme yok, CPU'da kod testi
+```
+
+### Sonuçlar
+
+> Henüz ölçülmedi. Colab not defteri çalıştırıldığında `outputs/eval.md` tablosu buraya eklenecek.
 
 ## Testler
 
@@ -167,7 +211,8 @@ pytest -q
 ## Yol haritası
 
 - [x] Çoklu ajan mimarisi ve güvenli Text-to-SQL
-- [ ] Fine-tuning: kurum dokümanlarıyla LoRA ince ayarı
+- [x] Fine-tuning hattı: veri seti, LoRA eğitimi, değerlendirme, Ollama'ya aktarma
+- [ ] Colab'da eğitim sonuçlarının README'ye eklenmesi
 - [ ] Hibrit arama (BM25 + vektör) ve cross-encoder ile yeniden sıralama
 - [ ] Sohbet geçmişini dikkate alan soru yeniden yazma
 - [ ] RAGAS ile otomatik kalite ölçümü
@@ -175,4 +220,4 @@ pytest -q
 
 ---
 
-**Teknolojiler:** Python · Ollama · ChromaDB · SQL (SQLite) · Multi-Agent · Text-to-SQL · pypdf · Streamlit · pytest · GitHub Actions
+**Teknolojiler:** Python · Ollama · ChromaDB · SQL (SQLite) · Multi-Agent · Text-to-SQL · Fine-tuning (LoRA/QLoRA) · Hugging Face Transformers · PEFT · pypdf · Streamlit · pytest · GitHub Actions
