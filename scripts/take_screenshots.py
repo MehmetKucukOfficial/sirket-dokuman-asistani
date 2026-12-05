@@ -25,6 +25,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--url", default="http://localhost:8501")
     p.add_argument("--timeout", type=int, default=180, help="Cevap başına saniye")
+    p.add_argument("--badge", default="", help="Görselin köşesine yazılacak etiket (ör. 'Temsili görsel')")
     args = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -53,6 +54,16 @@ def main() -> None:
             if expander.count() and expander.is_visible():
                 expander.click()
                 page.wait_for_timeout(500)
+            if args.badge:
+                page.evaluate("""(t) => {
+                    const b = document.createElement('div');
+                    b.textContent = t;
+                    Object.assign(b.style, {position: 'fixed', right: '24px', top: '64px',
+                        zIndex: 99999, padding: '6px 12px', borderRadius: '999px',
+                        background: 'rgba(79,70,229,.10)', color: '#4F46E5',
+                        border: '1px solid rgba(79,70,229,.35)', font: '600 13px sans-serif'});
+                    document.body.appendChild(b);
+                }""", args.badge)
             page.screenshot(path=str(OUT / filename), full_page=True)
             print("Kaydedildi:", OUT / filename)
         browser.close()

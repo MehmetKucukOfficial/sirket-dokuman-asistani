@@ -34,18 +34,18 @@ flowchart LR
 
 ## Ekran görüntüleri
 
-Uygulama çalışırken README görsellerini tek komutla üretmek için:
+> **Not:** Aşağıdakiler **temsili görsellerdir.** Arayüz ve kaynak bulma (retrieval) adımı gerçek uygulamadan alınmıştır; cevap metinleri ise dokümanlardaki bilgilere göre örnek olarak yazılmıştır. Gerçek model çıktısıyla yeniden üretmek için aşağıdaki betiği kullanın.
+
+| Kaynak göstererek cevap | Hesaplama gerektiren soru | Dokümanda olmayan bilgi |
+|---|---|---|
+| ![Yıllık izin sorusu](docs/screenshots/soru_izin.png) | ![Onay limiti sorusu](docs/screenshots/soru_masraf.png) | ![Dokümanda olmayan soru](docs/screenshots/soru_kapsam_disi.png) |
+
+Uygulama çalışırken görselleri gerçek model çıktısıyla yeniden üretmek için:
 
 ```bash
 pip install playwright && playwright install chromium
 python scripts/take_screenshots.py   # docs/screenshots/ altına kaydeder
 ```
-
-<!-- Görseller üretildikten sonra:
-![Yıllık izin sorusu](docs/screenshots/soru_izin.png)
-![Onay limiti sorusu](docs/screenshots/soru_masraf.png)
-![Dokümanda olmayan soru](docs/screenshots/soru_kapsam_disi.png)
--->
 
 ## Özellikler
 

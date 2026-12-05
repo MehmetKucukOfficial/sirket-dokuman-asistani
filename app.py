@@ -42,8 +42,9 @@ with st.sidebar:
         st.success(f"{len(files)} dosya, {total} parça eklendi.")
 
     st.caption(f"İndeksteki parça sayısı: **{store.count()}**")
-    for s in store.sources():
-        st.write(f"• {s}")
+    sources_md = "\n".join(f"- {name.replace('_', chr(92) + '_')}" for name in store.sources())
+    if sources_md:
+        st.caption(sources_md)
 
     st.divider()
     top_k = st.slider("Getirilecek parça sayısı (top-k)", 1, 10, settings.top_k)
