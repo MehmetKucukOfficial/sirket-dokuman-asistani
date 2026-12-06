@@ -9,6 +9,8 @@
 
 Her şey **tamamen yerelde / kapalı devre** çalışır: veri dışarı çıkmaz, API anahtarı gerekmez.
 
+> 🇬🇧 **English summary** — see [below](#english)
+
 > **Soru:** Satış ekibinin kalan yıllık izinleri ne kadar?
 > **Ajanlar:** Yönlendirici → *doküman + veritabanı* · SQL ajanı kıdem ve kullanılan izinleri çeker · Doküman ajanı izin politikasını bulur
 > **Cevap:** Ahmet Yılmaz 5, Ayşe Demir 8, Mehmet Çelik 10 gün. [insan_kaynaklari_politikasi.pdf, s. 2] [Veritabanı]
@@ -221,3 +223,27 @@ pytest -q
 ---
 
 **Teknolojiler:** Python · Ollama · ChromaDB · SQL (SQLite) · Multi-Agent · Text-to-SQL · Fine-tuning (LoRA/QLoRA) · Hugging Face Transformers · PEFT · pypdf · Streamlit · pytest · GitHub Actions
+
+---
+
+## English
+
+**Company Document Assistant** is a fully local, multi-agent RAG assistant that answers natural-language questions over internal PDF documents and a SQL database. No data ever leaves the machine and no API keys are needed.
+
+- **Grounded answers with citations:** every answer cites the source file and page; questions not covered by the documents are refused instead of hallucinated.
+- **Multi-agent workflow:** a router agent sends each question to the document agent (RAG over ChromaDB), the SQL agent, or both; a synthesizer combines policy rules with database records (e.g. *"How many vacation days does the sales team have left?"*).
+- **Secure Text-to-SQL:** single `SELECT` statements only, a read-only (`mode=ro`) connection, row limits and self-correction on query errors.
+- **LoRA fine-tuning pipeline:** a dataset verified against the PDFs, prompt-masked LoRA/QLoRA training with Hugging Face Transformers + PEFT, base vs. fine-tuned evaluation, and export to GGUF/Ollama ([Colab notebook](https://colab.research.google.com/github/MehmetKucukOfficial/sirket-dokuman-asistani/blob/main/finetune/colab_finetune.ipynb)).
+- **Quality:** 56 automated tests and GitHub Actions CI, including a CPU smoke test of the training code.
+
+```bash
+ollama pull llama3.1:8b && ollama pull nomic-embed-text
+pip install -r requirements.txt
+python ingest.py
+streamlit run app.py
+```
+
+**Tech stack:** Python · Ollama · ChromaDB · SQL · Hugging Face Transformers · PEFT · Streamlit · pytest · GitHub Actions
+
+The sample documents and database describe a fictional company and are in Turkish; the UI and prompts are Turkish, but the models answer in the language of the question.
+
